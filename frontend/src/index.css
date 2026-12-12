@@ -1,0 +1,32 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --color-paper: #faf7f2;
+  --color-ink: #1c1917;
+  --color-accent: #f97316;
+  --color-accent-dark: #c2410c;
+}
+
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+}
+
+/* The dashed "tear here" line on ticket cards, with punched notches on either side. */
+.perforation {
+  position: relative;
+  border-top: 2px dashed rgb(0 0 0 / 0.12);
+}
+.perforation::before,
+.perforation::after {
+  content: '';
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--color-paper);
+}
+.perforation::before { left: -11px; }
+.perforation::after { right: -11px; }

@@ -1,0 +1,169 @@
+PASS tests/events.test.ts
+  POST /api/events (admin only)
+    ✓ lets an admin create an event with all required fields (65 ms)
+    ✓ stores the price exactly as integer cents, avoiding float errors (0.29 * 100 = 28.999…) (22 ms)
+    ✓ rejects a regular user with 403 (15 ms)
+    ✓ rejects an unauthenticated request with 401 (5 ms)
+    ✓ rejects missing code with 400 (14 ms)
+    ✓ rejects empty name with 400 (14 ms)
+    ✓ rejects missing venue with 400 (10 ms)
+    ✓ rejects unknown category with 400 (12 ms)
+    ✓ rejects invalid date with 400 (11 ms)
+    ✓ rejects negative price with 400 (11 ms)
+    ✓ rejects price with 3 decimals with 400 (11 ms)
+    ✓ rejects non-integer seats with 400 (11 ms)
+    ✓ rejects negative seats with 400 (11 ms)
+    ✓ rejects an event dated in the past (10 ms)
+    ✓ accepts all four categories, case-insensitively (31 ms)
+    unique event code
+      ✓ rejects a duplicate code with 409 and a clear error (18 ms)
+      ✓ treats codes case-insensitively and ignores surrounding spaces (20 ms)
+  GET /api/events
+    ✓ lists only upcoming events, soonest first (21 ms)
+    ✓ includes sold-out upcoming events (so the UI can show them as sold out) (14 ms)
+  PUT /api/events/:id (admin only)
+    ✓ updates the given fields and leaves others unchanged (18 ms)
+    ✓ rejects changing the code to one that another event uses (409) (17 ms)
+    ✓ allows an update that keeps the event’s own code (17 ms)
+    ✓ rejects an empty update body with 400 (14 ms)
+    ✓ rejects moving an event into the past (15 ms)
+    ✓ returns 404 for an unknown event (12 ms)
+    ✓ rejects a regular user with 403 (11 ms)
+  DELETE /api/events/:id (admin only)
+    ✓ deletes the event and its bookings (24 ms)
+    ✓ returns 404 for an unknown event (10 ms)
+    ✓ rejects a regular user with 403 (12 ms)
+  POST /api/events/:id/add-seats (admin only)
+    ✓ increases seats available by the given amount (17 ms)
+    ✓ rejects seats = 0 with 400 (15 ms)
+    ✓ rejects seats = -5 with 400 (14 ms)
+    ✓ rejects seats = 2.5 with 400 (14 ms)
+    ✓ rejects seats = "10" with 400 (15 ms)
+    ✓ rejects seats = null with 400 (14 ms)
+    ✓ returns 404 for an unknown event (12 ms)
+    ✓ rejects a regular user with 403 (12 ms)
+
+PASS tests/booking.test.ts
+  POST /api/events/:id/book
+    ✓ books tickets, decreases seats by that amount, and stores the full booking record (39 ms)
+    ✓ allows booking exactly all remaining seats (22 ms)
+    ✓ rejects booking an event that has already started (15 ms)
+    ✓ returns 404 for an unknown event (12 ms)
+    ✓ requires authentication (6 ms)
+    ✓ never oversells and never errors under a burst of concurrent requests (209 ms)
+    ✓ keeps the price paid even if the event price changes later (25 ms)
+    ticket count validation (seats must not change on rejection)
+      ✓ rejects zero with 400 (17 ms)
+      ✓ rejects negative with 400 (15 ms)
+      ✓ rejects a decimal with 400 (14 ms)
+      ✓ rejects a string with 400 (15 ms)
+      ✓ rejects null with 400 (15 ms)
+      ✓ rejects missing with 400 (15 ms)
+      ✓ rejects more tickets than seats available with 409 and a clear message (17 ms)
+      ✓ rejects booking a sold-out event (16 ms)
+  GET /api/bookings/me
+    ✓ returns only the logged-in user's bookings, newest first, with event details (46 ms)
+    ✓ returns an empty list for a user with no bookings (13 ms)
+    ✓ requires authentication (4 ms)
+
+PASS tests/search.test.ts
+  GET /api/events/search
+    ✓ matches part of the name, case-insensitively (35 ms)
+    ✓ filters by venue (28 ms)
+    ✓ filters by category (any case) (23 ms)
+    ✓ filters by an inclusive date range (23 ms)
+    ✓ filters by an inclusive price range (in major units) (23 ms)
+    ✓ supports an open-ended price range (23 ms)
+    ✓ combines several filters with AND (23 ms)
+    ✓ returns all upcoming events when no filters are given (empty values are ignored) (22 ms)
+    ✓ returns an empty list when nothing matches (22 ms)
+    ✓ rejects invalid filters {"category":"opera"} with 400 (23 ms)
+    ✓ rejects invalid filters {"minPrice":"cheap"} with 400 (22 ms)
+    ✓ rejects invalid filters {"dateFrom":"yesterday-ish"} with 400 (22 ms)
+    ✓ rejects invalid filters {"minPrice":"100","maxPrice":"50"} with 400 (22 ms)
+    ✓ rejects invalid filters {"dateFrom":"2026-12-22T05:25:39.230Z","dateTo":"2026-12-17T05:25:39.230Z"} with 400 (22 ms)
+    ✓ requires authentication (21 ms)
+
+PASS tests/cancellation.test.ts
+  POST /api/bookings/:id/cancel
+    ✓ cancels the booking and returns its tickets to the seats available (48 ms)
+    ✓ keeps the cancelled booking on record (it is marked, not deleted) (29 ms)
+    ✓ cannot be cancelled twice, and seats are only returned once (28 ms)
+    ✓ can only be cancelled by the user who made it (403) (26 ms)
+    ✓ is not allowed even for an admin who did not make the booking (26 ms)
+    ✓ cannot be cancelled once the event has started (24 ms)
+    ✓ returns 404 for an unknown booking (14 ms)
+    ✓ requires authentication (16 ms)
+    ✓ returns seats exactly once even under concurrent cancel requests (31 ms)
+
+PASS tests/auth.test.ts
+  POST /api/auth/register
+    ✓ creates a user and returns a token without exposing the password hash (31 ms)
+    ✓ stores a hashed password, never the plain text (10 ms)
+    ✓ always creates a regular USER even if the client asks to be ADMIN (9 ms)
+    ✓ rejects a duplicate email (case-insensitive) with 409 (11 ms)
+    ✓ rejects invalid input {"name":"Asha","email":"not-an-email","password":"secret123"} with 400 (5 ms)
+    ✓ rejects invalid input {"name":"Asha","email":"Asha@Example.com","password":"123"} with 400 (2 ms)
+    ✓ rejects invalid input {"name":"","email":"Asha@Example.com","password":"secret123"} with 400 (2 ms)
+    ✓ rejects invalid input {} with 400 (2 ms)
+  POST /api/auth/login
+    ✓ returns a token for valid credentials (11 ms)
+    ✓ returns a token that can access protected endpoints (16 ms)
+    ✓ rejects a wrong password with 401 (12 ms)
+    ✓ rejects an unknown email with the same 401 message (10 ms)
+    ✓ rejects a missing password with 400 (10 ms)
+  protected endpoints
+    ✓ reject requests without a token (401) (4 ms)
+    ✓ reject an invalid token (401) (3 ms)
+    ✓ reject a non-Bearer authorization header (401) (6 ms)
+  general API behaviour
+    ✓ returns 400 for a malformed JSON body (6 ms)
+    ✓ returns a JSON 404 for unknown routes (2 ms)
+    ✓ exposes a public health check (1 ms)
+
+-----------------------|---------|----------|---------|---------|-------------------
+File                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------------------|---------|----------|---------|---------|-------------------
+All files              |   95.83 |       80 |   98.38 |   97.46 |                   
+ src                   |   97.56 |    33.33 |     100 |     100 |                   
+  app.ts               |     100 |      100 |     100 |     100 |                   
+  config.ts            |   85.71 |    42.85 |     100 |     100 | 8-17              
+  db.ts                |     100 |      100 |     100 |     100 |                   
+  errors.ts            |     100 |        0 |     100 |     100 | 24-31             
+ src/controllers       |     100 |      100 |     100 |     100 |                   
+  authController.ts    |     100 |      100 |     100 |     100 |                   
+  bookingController.ts |     100 |      100 |     100 |     100 |                   
+  eventController.ts   |     100 |      100 |     100 |     100 |                   
+ src/middleware        |   88.88 |     87.5 |     100 |   91.66 |                   
+  authenticate.ts      |     100 |      100 |     100 |     100 |                   
+  errorHandler.ts      |   83.33 |      100 |     100 |   83.33 | 15-16             
+  requireAdmin.ts      |   85.71 |       50 |     100 |     100 | 6                 
+ src/routes            |     100 |      100 |     100 |     100 |                   
+  authRoutes.ts        |     100 |      100 |     100 |     100 |                   
+  bookingRoutes.ts     |     100 |      100 |     100 |     100 |                   
+  eventRoutes.ts       |     100 |      100 |     100 |     100 |                   
+ src/schemas           |     100 |    91.66 |     100 |     100 |                   
+  authSchemas.ts       |     100 |      100 |     100 |     100 |                   
+  bookingSchemas.ts    |     100 |      100 |     100 |     100 |                   
+  common.ts            |     100 |      100 |     100 |     100 |                   
+  eventSchemas.ts      |     100 |    88.88 |     100 |     100 | 10                
+ src/services          |   91.81 |       84 |      95 |   94.62 |                   
+  authService.ts       |   96.77 |    88.88 |     100 |     100 | 29                
+  bookingService.ts    |   96.77 |    91.66 |     100 |     100 | 80                
+  eventService.ts      |   85.41 |    79.31 |      90 |    87.8 | 11,54-55,74-75    
+ src/utils             |     100 |       75 |     100 |     100 |                   
+  dto.ts               |     100 |       75 |     100 |     100 | 28                
+  money.ts             |     100 |      100 |     100 |     100 |                   
+-----------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 95.83% ( 299/312 )
+Branches     : 80% ( 68/85 )
+Functions    : 98.38% ( 61/62 )
+Lines        : 97.46% ( 269/276 )
+================================================================================
+Test Suites: 5 passed, 5 total
+Tests:       98 passed, 98 total
+Snapshots:   0 total
+Time:        2.684 s, estimated 3 s
+Ran all test suites.

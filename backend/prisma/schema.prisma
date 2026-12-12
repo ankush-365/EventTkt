@@ -1,0 +1,71 @@
+// Data model for the Event Ticket Booking System.
+// Money is stored as integer cents to avoid floating-point rounding errors.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Category {
+  CONCERT
+  CONFERENCE
+  SPORTS
+  THEATRE
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           String    @id @default(uuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(USER)
+  bookings     Booking[]
+  createdAt    DateTime  @default(now())
+}
+
+model Event {
+  id             String    @id @default(uuid())
+  /// Business identifier, unique across all events (stored trimmed + uppercased).
+  code           String    @unique
+  name           String
+  venue          String
+  category       Category
+  dateTime       DateTime
+  priceCents     Int
+  seatsAvailable Int
+  bookings       Booking[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([dateTime])
+}
+
+model Booking {
+  id              String        @id @default(uuid())
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId          String
+  event           Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId         String
+  tickets         Int
+  /// Snapshot of (event price at booking time x tickets); never recomputed.
+  totalPriceCents Int
+  status          BookingStatus @default(CONFIRMED)
+  bookedAt        DateTime      @default(now())
+  cancelledAt     DateTime?
+
+  @@index([userId])
+}

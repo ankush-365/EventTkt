@@ -1,0 +1,87 @@
+
+ RUN  v3.2.7 <project>/frontend
+      Coverage enabled with v8
+
+ ✓ src/utils/eventStatus.test.ts > eventStatus rules > detects events that have started 3ms
+ ✓ src/utils/eventStatus.test.ts > eventStatus rules > treats an event starting exactly now as started 0ms
+ ✓ src/utils/eventStatus.test.ts > eventStatus rules > detects sold-out events 0ms
+ ✓ src/utils/eventStatus.test.ts > eventStatus rules > explains why an event cannot be booked ("Started" wins over "Sold out") 0ms
+ ✓ src/utils/eventStatus.test.ts > eventStatus rules > allows cancelling only confirmed bookings for events that have not started 1ms
+ ✓ src/utils/format.test.ts > formatPrice > formats %p as %p 0 Free 2ms
+ ✓ src/utils/format.test.ts > formatPrice > formats %p as %p 1200 ₹1,200 1ms
+ ✓ src/utils/format.test.ts > formatPrice > formats %p as %p 499.9 ₹499.90 0ms
+ ✓ src/utils/format.test.ts > formatPrice > formats %p as %p 1499.97 ₹1,499.97 0ms
+ ✓ src/utils/format.test.ts > formatPrice > formats %p as %p 150000 ₹1,50,000 0ms
+ ✓ src/utils/format.test.ts > toDateTimeLocal > round-trips with the datetime-local input format 1ms
+ ✓ src/components/BookingModal.test.tsx > <BookingModal> > lets the user choose a ticket count and shows the running total 220ms
+ ✓ src/components/BookingModal.test.tsx > <BookingModal> > never lets the count go below 1 or above the seats available 57ms
+ ✓ src/App.test.tsx > App routing & auth > redirects signed-out visitors to the login page 196ms
+ ✓ src/components/BookingRow.test.tsx > <BookingRow> > shows tickets, total and a Cancel button for a confirmed upcoming booking 223ms
+ ✓ src/components/BookingRow.test.tsx > <BookingRow> > hides Cancel for a cancelled booking 9ms
+ ✓ src/components/BookingRow.test.tsx > <BookingRow> > hides Cancel once the event has started 6ms
+ ✓ src/components/EventCard.test.tsx > <EventCard> > shows the event details 176ms
+ ✓ src/components/EventCard.test.tsx > <EventCard> > calls onBook with the event when Book is clicked 46ms
+ ✓ src/components/EventCard.test.tsx > <EventCard> > disables the Book button when the event is sold out 14ms
+ ✓ src/components/EventCard.test.tsx > <EventCard> > disables the Book button when the event has already started 17ms
+ ✓ src/components/EventCard.test.tsx > <EventCard> > shows "Free" for zero-priced events 6ms
+ ✓ src/components/BookingModal.test.tsx > <BookingModal> > sends { tickets } to the API and reports success 61ms
+ ✓ src/components/BookingModal.test.tsx > <BookingModal> > shows the API error message when booking fails 33ms
+ ✓ src/App.test.tsx > App routing & auth > logs in, stores the token and shows upcoming events 249ms
+ ✓ src/pages/pages.test.tsx > Register page > creates an account and signs the user in 457ms
+ ✓ src/App.test.tsx > App routing & auth > shows the error message from a failed login 128ms
+ ✓ src/App.test.tsx > App routing & auth > hides the Admin link and page from regular users 26ms
+ ✓ src/App.test.tsx > App routing & auth > shows the Admin console to admins 30ms
+ ✓ src/pages/pages.test.tsx > Register page > shows "email already exists" errors from the API 179ms
+ ✓ src/pages/pages.test.tsx > My Bookings page > shows an empty state with a link to browse events 11ms
+ ✓ src/App.test.tsx > App routing & auth > signs the user out when the API says the token is no longer valid 29ms
+ ✓ src/pages/pages.test.tsx > My Bookings page > cancels a booking after confirmation and refreshes the list 65ms
+ ✓ src/App.test.tsx > Events page search > sends only the filled-in filters to /api/events/search 102ms
+ ✓ src/pages/pages.test.tsx > Admin page > creates an event and shows server validation errors such as a duplicate code 394ms
+ ✓ src/pages/pages.test.tsx > Admin page > adds seats to an event 55ms
+ ✓ src/pages/pages.test.tsx > Admin page > edits an event with the form pre-filled 128ms
+ ✓ src/pages/pages.test.tsx > Admin page > deletes an event after confirmation 54ms
+ ✓ src/pages/pages.test.tsx > Events page booking flow > books from a card and refreshes seats 71ms
+ ✓ src/pages/pages.test.tsx > Events page booking flow > shows a friendly message when the backend is unreachable 14ms
+
+ Test Files  7 passed (7)
+      Tests  40 passed (40)
+   Start at  10:55:43
+   Duration  3.38s (transform 299ms, setup 1.08s, collect 965ms, tests 3.08s, environment 6.35s, prepare 864ms)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   94.51 |    91.06 |   86.36 |   94.51 |                   
+ src               |   58.13 |       50 |      50 |   58.13 |                   
+  App.tsx          |     100 |      100 |     100 |     100 |                   
+  main.tsx         |       0 |        0 |       0 |       0 | 1-19              
+  types.ts         |     100 |      100 |     100 |     100 |                   
+ src/api           |     100 |    96.96 |     100 |     100 |                   
+  client.ts        |     100 |    96.96 |     100 |     100 | 44                
+ src/components    |   92.85 |    93.33 |   85.71 |   92.85 |                   
+  BookingModal.tsx |   95.71 |    91.66 |   66.66 |   95.71 | 58-60             
+  BookingRow.tsx   |     100 |    94.11 |     100 |     100 | 34                
+  ...goryBadge.tsx |     100 |      100 |     100 |     100 |                   
+  EventCard.tsx    |     100 |      100 |     100 |     100 |                   
+  EventForm.tsx    |     100 |    96.55 |     100 |     100 | 48                
+  Navbar.tsx       |   91.42 |      100 |   66.66 |   91.42 | 34-36             
+  ...ctedRoute.tsx |     100 |      100 |     100 |     100 |                   
+  ...chFilters.tsx |   65.21 |    66.66 |   66.66 |   65.21 | 25-27,56-77       
+  ui.tsx           |     100 |      100 |     100 |     100 |                   
+ src/context       |   97.43 |     87.5 |     100 |   97.43 |                   
+  AuthContext.tsx  |   96.07 |    88.88 |     100 |   96.07 | 22-23             
+  ToastContext.tsx |     100 |    83.33 |     100 |     100 | 31                
+ src/pages         |   97.82 |    85.71 |   73.52 |   97.82 |                   
+  AdminPage.tsx    |   96.17 |    84.84 |   66.66 |   96.17 | ...44-145,168-169 
+  AuthLayout.tsx   |     100 |      100 |     100 |     100 |                   
+  EventsPage.tsx   |     100 |    91.66 |      75 |     100 | 29,60             
+  LoginPage.tsx    |     100 |    91.66 |     100 |     100 | 26                
+  ...kingsPage.tsx |   95.89 |    70.58 |      50 |   95.89 | 23,41,55          
+  RegisterPage.tsx |     100 |     90.9 |     100 |     100 | 25                
+ src/test          |     100 |      100 |     100 |     100 |                   
+  fixtures.ts      |     100 |      100 |     100 |     100 |                   
+ src/utils         |     100 |      100 |     100 |     100 |                   
+  eventStatus.ts   |     100 |      100 |     100 |     100 |                   
+  format.ts        |     100 |      100 |     100 |     100 |                   
+-------------------|---------|----------|---------|---------|-------------------

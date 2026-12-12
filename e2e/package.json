@@ -1,0 +1,7 @@
+{
+  "name": "eventtkt-e2e",
+  "private": true,
+  "description": "Browser smoke test for the full stack (uses your installed Chrome)",
+  "scripts": { "test": "node smoke.cjs" },
+  "devDependencies": { "puppeteer-core": "^24.0.0" }
+}
